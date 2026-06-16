@@ -873,31 +873,47 @@ O sistema deve redirecionar para a tela de login.
 
 ## Deploy no Render
 
-O deploy no Render faz parte dos requisitos do projeto.
+O projeto foi publicado no Render com finalidade acadêmica e demonstrativa.
 
-A versão local do sistema já está preparada com Docker e Docker Compose.
+### Links do Projeto
 
-Para publicação no Render, os serviços devem ser separados da seguinte forma:
+| Serviço         | Link                                         |
+| --------------- | -------------------------------------------- |
+| Frontend        | https://ecomove-frontend.onrender.com        |
+| Gateway         | https://ecomove-gateway.onrender.com         |
+| Product Service | https://ecomove-product-service.onrender.com |
+| Order Service   | https://ecomove-order-service.onrender.com   |
+| Payment Service | https://ecomove-payment-service.onrender.com |
 
-| Serviço         | Tipo no Render             |
-| --------------- | -------------------------- |
-| Gateway         | Web Service                |
-| Product Service | Web Service                |
-| Order Service   | Web Service                |
-| Payment Service | Web Service                |
-| Frontend        | Static Site ou Web Service |
+### Usuário Administrador para Teste
 
-Após a publicação, esta seção deverá ser atualizada com os links reais dos serviços.
+Para acessar as funcionalidades administrativas do sistema publicado, utilize:
 
-### Links do Deploy
+**Usuário:** gabriel
+**Senha:** 123456
 
-| Serviço         | Link      |
-| --------------- | --------- |
-| Frontend        | A definir |
-| Gateway         | A definir |
-| Product Service | A definir |
-| Order Service   | A definir |
-| Payment Service | A definir |
+Com esse usuário é possível:
+
+* fazer login;
+* cadastrar scooters;
+* comprar scooters;
+* visualizar pedidos;
+* visualizar pagamentos;
+* cancelar pedidos;
+* verificar o pagamento com status ESTORNADO após o cancelamento.
+
+### Observação sobre o Render
+
+O projeto foi publicado no plano gratuito do Render. Por isso, o primeiro acesso pode demorar alguns segundos, pois os serviços podem ficar inativos após um período sem uso.
+
+Além disso, o projeto utiliza SQLite para facilitar a execução acadêmica. Em um ambiente de produção, o ideal seria utilizar PostgreSQL ou outro banco de dados persistente para cada microserviço.
+
+### Observação sobre o banco de dados
+
+Como o deploy utiliza SQLite dentro dos serviços, os dados podem ser reiniciados caso o serviço seja redeployado ou reiniciado pelo Render.
+
+Para facilitar a demonstração, o Gateway cria automaticamente um usuário administrador com base nas variáveis de ambiente configuradas no Render.
+
 
 ### Observação sobre produção
 
