@@ -1,24 +1,51 @@
 services:
-
   gateway:
-    build: ./gateway
+    build:
+      context: ./gateway
     ports:
       - "8000:8000"
+    environment:
+      - PRODUCT_SERVICE_URL=http://product-service:8001
+      - ORDER_SERVICE_URL=http://order-service:8002
+      - PAYMENT_SERVICE_URL=http://payment-service:8003
+      - ADMIN_USERNAME=gabriel
+      - ADMIN_EMAIL=gabriel@email.com
+      - ADMIN_PASSWORD=123456
+    depends_on:
+      - product-service
+      - order-service
+      - payment-service
 
   product-service:
-    build: ./product_service
+    build:
+      context: ./product_service
     ports:
       - "8001:8001"
 
   order-service:
-    build: ./order_service
+    build:
+      context: ./order_service
     ports:
       - "8002:8002"
+    environment:
+      - PRODUCT_SERVICE_URL=http://product-service:8001
+      - PAYMENT_SERVICE_URL=http://payment-service:8003
     depends_on:
       - product-service
       - payment-service
 
   payment-service:
-    build: ./payment_service
+    build:
+      context: ./payment_service
     ports:
       - "8003:8003"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - gateway

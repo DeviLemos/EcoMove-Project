@@ -56,14 +56,58 @@ class ScooterListProxy(APIView):
 
 class ScooterDetailProxy(APIView):
 
-    def get(self, request, scooter_id):
+    def get_permissions(self):
+        if self.request.method == "GET":
+            return [AllowAny()]
 
+        return [IsAdminUser()]
+
+    def get(self, request, scooter_id):
         response = requests.get(
             f"{PRODUCT_SERVICE_URL}/api/scooters/{scooter_id}/"
         )
 
         return Response(
             response.json(),
+            status=response.status_code
+        )
+
+    def put(self, request, scooter_id):
+        response = requests.put(
+            f"{PRODUCT_SERVICE_URL}/api/scooters/{scooter_id}/",
+            json=request.data
+        )
+
+        return Response(
+            response.json(),
+            status=response.status_code
+        )
+
+    def patch(self, request, scooter_id):
+        response = requests.patch(
+            f"{PRODUCT_SERVICE_URL}/api/scooters/{scooter_id}/",
+            json=request.data
+        )
+
+        return Response(
+            response.json(),
+            status=response.status_code
+        )
+
+    def delete(self, request, scooter_id):
+        response = requests.delete(
+            f"{PRODUCT_SERVICE_URL}/api/scooters/{scooter_id}/"
+        )
+
+        if response.content:
+            data = response.json()
+        else:
+            data = {
+                "message": "Scooter removida com sucesso."
+            }
+
+        return Response(
+            data,
             status=response.status_code
         )
 

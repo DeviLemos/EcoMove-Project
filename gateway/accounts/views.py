@@ -1,6 +1,11 @@
 from django.contrib.auth.models import User
 from rest_framework import generics
+from rest_framework.permissions import IsAdminUser
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
+from .serializers import AdminUserSerializer
 from .serializers import RegisterSerializer
 
 
@@ -62,3 +67,28 @@ def create_admin_user(request):
         },
         status=status.HTTP_201_CREATED
     )
+    
+class UserListCreateView(generics.ListCreateAPIView):
+    queryset = User.objects.all().order_by("id")
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsAdminUser]
+
+
+class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = User.objects.all()
+    serializer_class = AdminUserSerializer
+    permission_classes = [IsAdminUser]
+    
+class CurrentUserView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        return Response({
+            "id": user.id,
+            "username": user.username,
+            "email": user.email,
+            "is_staff": user.is_staff,
+            "is_superuser": user.is_superuser
+        })

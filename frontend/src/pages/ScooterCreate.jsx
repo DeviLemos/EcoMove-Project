@@ -14,136 +14,215 @@ function ScooterCreate() {
         estoque: ""
     });
 
-    const [erro, setErro] = useState("");
-    const [mensagem, setMensagem] = useState("");
+    const [success, setSuccess] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    function alterarCampo(event) {
+    function handleChange(event) {
+        const { name, value } = event.target;
+
         setForm({
             ...form,
-            [event.target.name]: event.target.value
+            [name]: value
         });
     }
 
-    function cadastrarScooter(event) {
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        setErro("");
-        setMensagem("");
+        setSuccess("");
+        setError("");
+        setLoading(true);
 
-        api.post("/api/scooters/", {
-            nome: form.nome,
-            marca: form.marca,
-            preco: form.preco,
-            bateria: Number(form.bateria),
-            velocidade: Number(form.velocidade),
-            estoque: Number(form.estoque)
-        })
-            .then(() => {
-                setMensagem("Scooter cadastrada com sucesso!");
-
-                setTimeout(() => {
-                    navigate("/");
-                }, 1000);
-            })
-            .catch((error) => {
-                console.log(error);
-
-                if (error.response?.status === 403) {
-                    setErro("Você não tem permissão para cadastrar scooters.");
-                } else {
-                    setErro("Erro ao cadastrar scooter.");
-                }
+        try {
+            await api.post("/api/scooters/", {
+                nome: form.nome,
+                marca: form.marca,
+                preco: Number(form.preco),
+                bateria: Number(form.bateria),
+                velocidade: Number(form.velocidade),
+                estoque: Number(form.estoque)
             });
+
+            setSuccess("Scooter cadastrada com sucesso!");
+
+            setForm({
+                nome: "",
+                marca: "",
+                preco: "",
+                bateria: "",
+                velocidade: "",
+                estoque: ""
+            });
+
+            setTimeout(() => {
+                navigate("/");
+            }, 800);
+        } catch (error) {
+            if (!error.response) {
+                setError("Não foi possível conectar ao backend.");
+            } else if (error.response.status === 401) {
+                setError("Você precisa estar logado para cadastrar scooters.");
+            } else if (error.response.status === 403) {
+                setError("Você não tem permissão para cadastrar scooters.");
+            } else {
+                setError("Erro ao cadastrar scooter. Verifique os dados informados.");
+            }
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
-        <div className="container">
-            <div className="card form-card">
-                <h1 className="page-title">Cadastrar Scooter</h1>
+        <section className="mx-auto max-w-2xl">
+            <div className="mb-8">
+                <h1 className="text-4xl font-bold text-yellow-400">
+                    Cadastrar Scooter
+                </h1>
 
-                <p className="info">
-                    Área administrativa para cadastro de novas scooters.
+                <p className="mt-2 text-slate-400">
+                    Preencha os dados abaixo para adicionar uma nova scooter ao catálogo.
                 </p>
+            </div>
 
-                {mensagem && <div className="success">{mensagem}</div>}
-                {erro && <div className="error">{erro}</div>}
+            {error && (
+                <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                    {error}
+                </div>
+            )}
 
-                <form onSubmit={cadastrarScooter}>
-                    <div className="form-group">
-                        <label>Nome</label>
+            {success && (
+                <div className="mb-6 rounded-lg border border-green-500/40 bg-green-500/10 px-4 py-3 text-sm text-green-300">
+                    {success}
+                </div>
+            )}
+
+            <form
+                onSubmit={handleSubmit}
+                className="rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-lg"
+            >
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Nome da scooter
+                        </label>
+
                         <input
+                            type="text"
                             name="nome"
                             value={form.nome}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: EcoMove Urban"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label>Marca</label>
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Marca
+                        </label>
+
                         <input
+                            type="text"
                             name="marca"
                             value={form.marca}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: EcoMove"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label>Preço</label>
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Preço
+                        </label>
+
                         <input
+                            type="number"
                             name="preco"
                             value={form.preco}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: 6149.90"
+                            min="0"
+                            step="0.01"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label>Bateria</label>
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Bateria
+                        </label>
+
                         <input
+                            type="number"
                             name="bateria"
-                            type="number"
                             value={form.bateria}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: 45"
+                            min="0"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label>Velocidade</label>
+                    <div>
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Velocidade
+                        </label>
+
                         <input
+                            type="number"
                             name="velocidade"
-                            type="number"
                             value={form.velocidade}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: 25"
+                            min="0"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
 
-                    <div className="form-group">
-                        <label>Estoque</label>
+                    <div className="sm:col-span-2">
+                        <label className="mb-2 block text-sm font-medium text-slate-300">
+                            Estoque
+                        </label>
+
                         <input
-                            name="estoque"
                             type="number"
+                            name="estoque"
                             value={form.estoque}
-                            onChange={alterarCampo}
+                            onChange={handleChange}
                             placeholder="Ex: 10"
+                            min="0"
                             required
+                            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-yellow-400"
                         />
                     </div>
+                </div>
 
-                    <button className="btn" type="submit">
-                        Cadastrar
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="rounded-lg bg-yellow-400 px-5 py-3 font-bold text-slate-950 transition hover:bg-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {loading ? "Cadastrando..." : "Cadastrar scooter"}
                     </button>
-                </form>
-            </div>
-        </div>
+
+                    <button
+                        type="button"
+                        onClick={() => navigate("/")}
+                        className="rounded-lg border border-slate-700 px-5 py-3 font-semibold text-slate-200 transition hover:border-yellow-400 hover:text-yellow-400"
+                    >
+                        Voltar
+                    </button>
+                </div>
+            </form>
+        </section>
     );
 }
 
